@@ -1,17 +1,17 @@
 {
-  "name": "tsdown-starter",
+  "name": "magpie-docker-sync",
   "type": "module",
-  "version": "0.0.0",
-  "description": "A starter for creating a TypeScript package.",
-  "author": "Author Name <author.name@mail.com>",
+  "version": "0.1.0",
+  "description": "从 docker 部署的 magpie 中同步 codex/claude 等配置",
+  "author": "zjy040525 <chiyukikana@gmail.com>",
   "license": "MIT",
-  "homepage": "https://github.com/author/library#readme",
+  "homepage": "https://github.com/zjy040525/magpie-docker-sync#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/author/library.git"
+    "url": "git+https://github.com/zjy040525/magpie-docker-sync.git"
   },
   "bugs": {
-    "url": "https://github.com/author/library/issues"
+    "url": "https://github.com/zjy040525/magpie-docker-sync/issues"
   },
   "exports": {
     ".": "./dist/index.mjs",
@@ -26,13 +26,28 @@
     "test": "vitest",
     "typecheck": "tsc --noEmit",
     "release": "bumpp",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0"
+    }
+  },
+  "dependencies": {
+    "defu": "^6.1.7",
+    "smol-toml": "^1.9.1"
   },
   "devDependencies": {
+    "@antfu/eslint-config": "^10.0.0",
     "@types/node": "^26.6.5",
     "bumpp": "^12.3.0",
+    "eslint": "^10.13.0",
+    "eslint-plugin-format": "^2.0.1",
     "tsdown": "^0.23.1",
-    "typescript": "^7.0.2",
+    "typescript": "^6",
     "vitest": "^5.0.5"
   }
 }

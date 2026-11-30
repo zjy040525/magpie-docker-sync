@@ -1,4 +1,4 @@
-# tsdown-starter
+# magpie-docker-sync
 
 A starter for creating a TypeScript package.
 
