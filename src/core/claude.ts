@@ -1,4 +1,4 @@
-import type { Config } from './types'
+import type { Config } from '../types'
 import fs from 'node:fs'
 import http from 'node:http'
 import https from 'node:https'

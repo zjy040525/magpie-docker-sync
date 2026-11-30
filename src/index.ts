@@ -3,8 +3,8 @@
 import type { Config } from './types'
 import os from 'node:os'
 import { parseArgs } from 'node:util'
-import { claude } from './claude'
-import { codex } from './codex'
+import { claude } from './core/claude'
+import { codex } from './core/codex'
 
 const { values, positionals } = parseArgs({
   // @keep-sorted
