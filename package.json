@@ -17,6 +17,9 @@
     ".": "./dist/index.mjs",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "magpie-docker-sync": "./dist/index.mjs"
+  },
   "files": [
     "dist"
   ],
