@@ -10,22 +10,27 @@ const { values, positionals } = parseArgs({
   // @keep-sorted
   options: {
     // @keep-sorted
-    cwd: {
+    'base-url': {
+      default: 'http://127.0.0.1:3425',
+      type: 'string',
+    },
+    // @keep-sorted
+    'cwd': {
       default: os.homedir(),
       type: 'string',
     },
     // @keep-sorted
-    key: {
+    'gateway-key': {
       default: 'magpie',
       type: 'string',
     },
     // @keep-sorted
-    model: {
+    'gateway-model': {
       default: 'magpie',
       type: 'string',
     },
     // @keep-sorted
-    url: {
+    'gateway-url': {
       default: 'http://127.0.0.1:3425',
       type: 'string',
     },
@@ -35,12 +40,15 @@ const { values, positionals } = parseArgs({
 
 const [command] = positionals
 
+// @keep-sorted
 const config: Config = {
   home: values.cwd,
+  // @keep-sorted
   magpie: {
-    gatewayKey: values.key,
-    model: values.model,
-    publicUrl: values.url,
+    baseUrl: values['base-url'],
+    gatewayKey: values['gateway-key'],
+    gatewayModel: values['gateway-model'],
+    gatewayUrl: values['gateway-url'],
   },
 }
 

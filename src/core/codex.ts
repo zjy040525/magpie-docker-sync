@@ -6,12 +6,12 @@ import path from 'node:path'
 import { parse, stringify } from 'smol-toml'
 
 export function codex(config: Config) {
-  const PROTOCOL = config.magpie.publicUrl.startsWith('https://')
+  const PROTOCOL = config.magpie.gatewayUrl.startsWith('https://')
     ? https
     : http
 
   const req = PROTOCOL.request(
-    new URL('/v1/magpie/agent-config', config.magpie.publicUrl).href,
+    new URL('/v1/magpie/agent-config', config.magpie.gatewayUrl).href,
     {
       method: 'POST',
       headers: {
@@ -51,9 +51,9 @@ export function codex(config: Config) {
   req.on('error', console.error)
   req.write(JSON.stringify({
     agent: 'codex',
-    gateway: config.magpie.publicUrl,
+    gateway: config.magpie.baseUrl,
     key_env: 'MAGPIE_KEY',
-    model: config.magpie.model,
+    model: config.magpie.gatewayModel,
   }))
   req.end()
 }

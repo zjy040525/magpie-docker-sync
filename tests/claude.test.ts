@@ -9,13 +9,16 @@ import { createTempHome, startMockMagpie } from './helpers'
 let home: string
 let magpie: MockMagpie | undefined
 
-function createConfig(publicUrl: string): Config {
+const baseUrl = 'http://magpie.internal:3425'
+
+function createConfig(gatewayUrl: string): Config {
   return {
     home,
     magpie: {
+      baseUrl,
       gatewayKey: 'test-key',
-      model: 'magpie',
-      publicUrl,
+      gatewayModel: 'magpie',
+      gatewayUrl,
     },
   }
 }
@@ -50,7 +53,7 @@ describe('claude', () => {
     })
     expect(server.requests[0].body).toEqual({
       agent: 'claude',
-      gateway: server.url,
+      gateway: baseUrl,
       key_env: 'MAGPIE_KEY',
       model: 'magpie',
     })

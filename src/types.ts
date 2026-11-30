@@ -3,8 +3,9 @@ export interface Config {
   home: string
   // @keep-sorted
   magpie: {
+    baseUrl: string
     gatewayKey: string
-    model: string
-    publicUrl: string
+    gatewayModel: string
+    gatewayUrl: string
   }
 }
