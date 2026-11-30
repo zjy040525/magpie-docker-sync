@@ -11,7 +11,6 @@ const { values, positionals } = parseArgs({
   options: {
     // @keep-sorted
     'base-url': {
-      default: 'http://127.0.0.1:3425',
       type: 'string',
     },
     // @keep-sorted
@@ -39,16 +38,17 @@ const { values, positionals } = parseArgs({
 })
 
 const [command] = positionals
+const gatewayUrl = values['gateway-url']
 
 // @keep-sorted
 const config: Config = {
   home: values.cwd,
   // @keep-sorted
   magpie: {
-    baseUrl: values['base-url'],
+    baseUrl: values['base-url'] ?? gatewayUrl,
     gatewayKey: values['gateway-key'],
     gatewayModel: values['gateway-model'],
-    gatewayUrl: values['gateway-url'],
+    gatewayUrl,
   },
 }
 
