@@ -65,6 +65,8 @@ pnpm lint
 pnpm build
 ```
 
+> 声明文件（dts）由 TypeScript 7（`tsgo`）生成；`typecheck` 和 `typescript-eslint` 仍使用 TypeScript 6。TypeScript 7 通过 `typescript7` 别名安装，避免版本冲突。
+
 ## License
 
 MIT © [zjy040525](https://github.com/zjy040525)
