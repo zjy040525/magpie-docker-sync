@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-
 import type { Config } from './types'
 import os from 'node:os'
 import { parseArgs } from 'node:util'
@@ -52,9 +51,13 @@ const config: Config = {
   },
 }
 
-if (command === 'claude') {
-  claude(config)
+async function main(): Promise<void> {
+  if (command === 'claude') {
+    await claude(config)
+  }
+  else if (command === 'codex') {
+    await codex(config)
+  }
 }
-else if (command === 'codex') {
-  codex(config)
-}
+
+main().catch(console.error)

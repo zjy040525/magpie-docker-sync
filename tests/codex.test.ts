@@ -3,7 +3,7 @@ import type { MockMagpie } from './helpers'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parse } from 'smol-toml'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { codex } from '../src/core/codex'
 import { createTempHome, startMockMagpie } from './helpers'
 
@@ -24,10 +24,6 @@ function createConfig(gatewayUrl: string): Config {
   }
 }
 
-async function waitForFile(filePath: string) {
-  await vi.waitFor(() => expect(fs.existsSync(filePath)).toBe(true))
-}
-
 beforeEach(() => {
   home = createTempHome()
 })
@@ -36,7 +32,6 @@ afterEach(async () => {
   await magpie?.close()
   magpie = undefined
   fs.rmSync(home, { force: true, recursive: true })
-  vi.restoreAllMocks()
 })
 
 describe('codex', () => {
@@ -44,10 +39,9 @@ describe('codex', () => {
     const server = await startMockMagpie({ files: [] })
     magpie = server
 
-    codex(createConfig(server.url))
+    await codex(createConfig(server.url))
 
-    await vi.waitFor(() => expect(server.requests).toHaveLength(1))
-
+    expect(server.requests).toHaveLength(1)
     expect(server.requests[0]).toMatchObject({
       authorization: 'Bearer test-key',
       url: '/v1/magpie/agent-config',
@@ -84,11 +78,9 @@ describe('codex', () => {
     })
     magpie = server
 
-    codex(createConfig(server.url))
+    await codex(createConfig(server.url))
 
     const configPath = path.join(home, '.codex/config.toml')
-    await waitForFile(configPath)
-
     const content = parse(fs.readFileSync(configPath, 'utf-8')) as Record<string, any>
     expect(content.model).toBe('gpt-5')
     expect(content.model_reasoning_effort).toBe('max')
@@ -119,11 +111,9 @@ describe('codex', () => {
     })
     magpie = server
 
-    codex(createConfig(server.url))
+    await codex(createConfig(server.url))
 
     const filePath = path.join(home, '.codex/extra.toml')
-    await waitForFile(filePath)
-
     expect(parse(fs.readFileSync(filePath, 'utf-8'))).toEqual({
       answer: 42,
       profile: {
@@ -132,20 +122,13 @@ describe('codex', () => {
     })
   })
 
-  it('magpie 返回错误时输出错误且不写文件', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('magpie 返回错误时拒绝且不写文件', async () => {
     const server = await startMockMagpie({
       error: { message: 'boom' },
     })
     magpie = server
 
-    codex(createConfig(server.url))
-
-    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled())
-
-    const [error] = errorSpy.mock.calls[0]
-    expect(error).toBeInstanceOf(Error)
-    expect((error as Error).message).toBe('boom')
+    await expect(codex(createConfig(server.url))).rejects.toThrow('boom')
     expect(fs.readdirSync(home)).toEqual([])
   })
 })

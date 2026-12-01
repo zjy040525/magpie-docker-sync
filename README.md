@@ -36,7 +36,7 @@ npx https://github.com/zjy040525/magpie-docker-sync codex \
 | ----------------- | ----------------------- | ------------------------------------------------------- |
 | `--gateway-url`   | `http://127.0.0.1:3425` | magpie 服务地址，CLI 向该地址请求配置                   |
 | `--gateway-key`   | `magpie`                | 网关密钥，写入生成的鉴权配置                            |
-| `--gateway-model` | `magpie`                | 模型名称，随请求发送给 magpie                           |
+| `--gateway-model` | `magpie`                | 模型名称，需为 magpie 支持的模型                        |
 | `--base-url`      | 同 `--gateway-url`      | 写入 agent 配置的网关地址；未传时回退为 `--gateway-url` |
 | `--cwd`           | 用户主目录              | 配置文件写入的根目录                                    |
 

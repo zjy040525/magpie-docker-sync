@@ -2,7 +2,7 @@ import type { Config } from '../src/types'
 import type { MockMagpie } from './helpers'
 import fs from 'node:fs'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { claude } from '../src/core/claude'
 import { createTempHome, startMockMagpie } from './helpers'
 
@@ -23,10 +23,6 @@ function createConfig(gatewayUrl: string): Config {
   }
 }
 
-async function waitForFile(filePath: string) {
-  await vi.waitFor(() => expect(fs.existsSync(filePath)).toBe(true))
-}
-
 beforeEach(() => {
   home = createTempHome()
 })
@@ -35,7 +31,6 @@ afterEach(async () => {
   await magpie?.close()
   magpie = undefined
   fs.rmSync(home, { force: true, recursive: true })
-  vi.restoreAllMocks()
 })
 
 describe('claude', () => {
@@ -43,10 +38,9 @@ describe('claude', () => {
     const server = await startMockMagpie({ files: [] })
     magpie = server
 
-    claude(createConfig(server.url))
+    await claude(createConfig(server.url))
 
-    await vi.waitFor(() => expect(server.requests).toHaveLength(1))
-
+    expect(server.requests).toHaveLength(1)
     expect(server.requests[0]).toMatchObject({
       authorization: 'Bearer test-key',
       url: '/v1/magpie/agent-config',
@@ -75,11 +69,9 @@ describe('claude', () => {
     })
     magpie = server
 
-    claude(createConfig(server.url))
+    await claude(createConfig(server.url))
 
     const settingsPath = path.join(home, '.claude/settings.json')
-    await waitForFile(settingsPath)
-
     const settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'))
     expect(settings.apiKeyHelper).toBeUndefined()
     expect(settings.model).toBe('opus')
@@ -138,15 +130,9 @@ describe('claude', () => {
     })
     magpie = server
 
-    claude(createConfig(server.url))
+    await claude(createConfig(server.url))
 
-    const claudeJsonPath = path.join(home, '.claude.json')
-    await vi.waitFor(() => {
-      const current = JSON.parse(fs.readFileSync(claudeJsonPath, 'utf-8'))
-      expect(current.theme).toBe('light')
-    })
-
-    const merged = JSON.parse(fs.readFileSync(claudeJsonPath, 'utf-8'))
+    const merged = JSON.parse(fs.readFileSync(path.join(home, '.claude.json'), 'utf-8'))
     expect(merged).toEqual({
       custom: 'keep',
       nested: { a: 1, b: 2 },
@@ -158,34 +144,25 @@ describe('claude', () => {
     const content = '# 项目指令\n'
     const server = await startMockMagpie({
       files: [
-        { content, mode: 0o600, path: '.claude/plugins/instructions/CLAUDE.md' },
+        { content, mode: '0640', path: '.claude/plugins/instructions/CLAUDE.md' },
       ],
     })
     magpie = server
 
-    claude(createConfig(server.url))
+    await claude(createConfig(server.url))
 
     const filePath = path.join(home, '.claude/plugins/instructions/CLAUDE.md')
-    await waitForFile(filePath)
-
     expect(fs.readFileSync(filePath, 'utf-8')).toBe(content)
-    expect(fs.statSync(filePath).mode & 0o777).toBe(0o600)
+    expect(fs.statSync(filePath).mode & 0o777).toBe(0o640)
   })
 
-  it('magpie 返回错误时输出错误且不写文件', async () => {
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('magpie 返回错误时拒绝且不写文件', async () => {
     const server = await startMockMagpie({
       error: { message: 'boom' },
     })
     magpie = server
 
-    claude(createConfig(server.url))
-
-    await vi.waitFor(() => expect(errorSpy).toHaveBeenCalled())
-
-    const [error] = errorSpy.mock.calls[0]
-    expect(error).toBeInstanceOf(Error)
-    expect((error as Error).message).toBe('boom')
+    await expect(claude(createConfig(server.url))).rejects.toThrow('boom')
     expect(fs.readdirSync(home)).toEqual([])
   })
 })
