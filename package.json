@@ -3,7 +3,6 @@
   "type": "module",
   "version": "0.1.0",
   "description": "从 docker 部署的 magpie 中同步 codex/claude 等配置",
-  "author": "zjy040525 <chiyukikana@gmail.com>",
   "license": "MIT",
   "homepage": "https://github.com/zjy040525/magpie-docker-sync#readme",
   "repository": {
