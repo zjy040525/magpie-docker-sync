@@ -61,6 +61,11 @@ export async function claude(config: Config): Promise<void> {
             },
           },
           language: 'chinese',
+          permissions: {
+            deny: [
+              'Artifact',
+            ],
+          },
           theme: 'auto',
         }
       }
