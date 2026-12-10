@@ -86,7 +86,6 @@ describe('claude', () => {
       'chrome-devtools-mcp@chrome-devtools-plugins': true,
       'figma@claude-plugins-official': true,
       'gitlab-flow@zjy040525-coding-agents': true,
-      'modern-web-guidance@googlechrome': true,
       'superpowers@claude-plugins-official': true,
     })
     expect(settings.extraKnownMarketplaces).toEqual({
@@ -95,9 +94,6 @@ describe('claude', () => {
       },
       'claude-plugins-official': {
         source: { repo: 'anthropics/claude-plugins-official', source: 'github' },
-      },
-      'googlechrome': {
-        source: { repo: 'GoogleChrome/modern-web-guidance', source: 'github' },
       },
       'zjy040525-coding-agents': {
         source: { repo: 'zjy040525/coding-agents', source: 'github' },

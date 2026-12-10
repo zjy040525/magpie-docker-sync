@@ -20,7 +20,6 @@ export async function claude(config: Config): Promise<void> {
             'chrome-devtools-mcp@chrome-devtools-plugins': true,
             'figma@claude-plugins-official': true,
             'gitlab-flow@zjy040525-coding-agents': true,
-            'modern-web-guidance@googlechrome': true,
             'superpowers@claude-plugins-official': true,
           },
           // @keep-sorted
@@ -42,13 +41,6 @@ export async function claude(config: Config): Promise<void> {
               // @keep-sorted
               source: {
                 repo: 'anthropics/claude-plugins-official',
-                source: 'github',
-              },
-            },
-            'googlechrome': {
-              // @keep-sorted
-              source: {
-                repo: 'GoogleChrome/modern-web-guidance',
                 source: 'github',
               },
             },
