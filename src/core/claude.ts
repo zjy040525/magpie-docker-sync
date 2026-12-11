@@ -15,6 +15,7 @@ export async function claude(config: Config): Promise<void> {
         // @keep-sorted
         content = {
           ...content,
+          enableArtifact: false,
           // @keep-sorted
           enabledPlugins: {
             'chrome-devtools-mcp@chrome-devtools-plugins': true,
@@ -53,11 +54,6 @@ export async function claude(config: Config): Promise<void> {
             },
           },
           language: 'chinese',
-          permissions: {
-            deny: [
-              'Artifact',
-            ],
-          },
           theme: 'auto',
         }
       }
