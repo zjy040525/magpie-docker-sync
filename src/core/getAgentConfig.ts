@@ -1,15 +1,18 @@
 import type { MagpieConfig, MagpieError, MagpieResponse, MagpieSupportAgent } from '../types'
 import http from 'node:http'
 import https from 'node:https'
+import { log } from './log'
 
 export async function getAgentConfig(config: MagpieConfig, agent: MagpieSupportAgent): Promise<MagpieResponse> {
   const PROTOCOL = config.gatewayUrl.startsWith('https://')
     ? https
     : http
+  const url = new URL('/v1/magpie/agent-config', config.gatewayUrl).href
+  log.info(`请求 magpie 配置: ${url}`)
 
   return new Promise<MagpieResponse>((resolve, reject) => {
     const req = PROTOCOL.request(
-      new URL('/v1/magpie/agent-config', config.gatewayUrl).href,
+      url,
       {
         method: 'POST',
         headers: {
@@ -25,6 +28,7 @@ export async function getAgentConfig(config: MagpieConfig, agent: MagpieSupportA
             if ('error' in parsedData) {
               throw new Error(parsedData.error.message)
             }
+            log.success(`已获取 ${parsedData.files.length} 个文件`)
             resolve(parsedData)
           }
           catch (err) {

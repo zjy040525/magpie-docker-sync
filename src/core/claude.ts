@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { defu } from 'defu'
 import { getAgentConfig } from './getAgentConfig'
+import { log } from './log'
 
 export async function claude(config: Config): Promise<void> {
   const data = await getAgentConfig(config.magpie, 'claude')
@@ -59,12 +60,14 @@ export async function claude(config: Config): Promise<void> {
       }
       if (file.path.endsWith('.claude.json')) {
         if (fs.existsSync(path.join(config.home, file.path))) {
+          log.detail(`合并已有 ${file.path}`)
           const userContent = JSON.parse(fs.readFileSync(path.join(config.home, file.path), 'utf-8'))
           content = defu(content, userContent)
         }
       }
       file.content = JSON.stringify(content, null, 2)
     }
+    log.detail(`写入 ${file.path}`)
     fs.writeFileSync(path.join(config.home, file.path), file.content, { mode: file.mode })
   }
 }

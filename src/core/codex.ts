@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { parse, stringify } from 'smol-toml'
 import { getAgentConfig } from './getAgentConfig'
+import { log } from './log'
 
 export async function codex(config: Config): Promise<void> {
   const data = await getAgentConfig(config.magpie, 'codex')
@@ -17,6 +18,7 @@ export async function codex(config: Config): Promise<void> {
       }
       file.content = stringify(content)
     }
+    log.detail(`写入 ${file.path}`)
     fs.writeFileSync(path.join(config.home, file.path), file.content, { mode: file.mode })
   }
 }

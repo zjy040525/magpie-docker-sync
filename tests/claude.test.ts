@@ -1,12 +1,15 @@
+import type { MockInstance } from 'vitest'
 import type { Config } from '../src/types'
 import type { MockMagpie } from './helpers'
 import fs from 'node:fs'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { styleText } from 'node:util'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { claude } from '../src/core/claude'
 import { createTempHome, startMockMagpie } from './helpers'
 
 let home: string
+let logSpy: MockInstance<typeof console.log>
 let magpie: MockMagpie | undefined
 
 const baseUrl = 'http://magpie.internal:3425'
@@ -25,12 +28,14 @@ function createConfig(gatewayUrl: string): Config {
 
 beforeEach(() => {
   home = createTempHome()
+  logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 })
 
 afterEach(async () => {
   await magpie?.close()
   magpie = undefined
   fs.rmSync(home, { force: true, recursive: true })
+  vi.restoreAllMocks()
 })
 
 describe('claude', () => {
@@ -160,5 +165,48 @@ describe('claude', () => {
 
     await expect(claude(createConfig(server.url))).rejects.toThrow('boom')
     expect(fs.readdirSync(home)).toEqual([])
+  })
+
+  it('输出逐文件写入与合并提示', async () => {
+    fs.writeFileSync(path.join(home, '.claude.json'), JSON.stringify({ custom: 'keep' }))
+    const server = await startMockMagpie({
+      files: [
+        {
+          content: JSON.stringify({ model: 'opus' }),
+          mode: 0o600,
+          path: '.claude/settings.json',
+        },
+        {
+          content: JSON.stringify({ theme: 'light' }),
+          mode: 0o600,
+          path: '.claude.json',
+        },
+      ],
+    })
+    magpie = server
+
+    await claude(createConfig(server.url))
+
+    expect(logSpy).toHaveBeenCalledWith(styleText('dim', '  • 写入 .claude/settings.json'))
+    expect(logSpy).toHaveBeenCalledWith(styleText('dim', '  • 合并已有 .claude.json'))
+    expect(logSpy).toHaveBeenCalledWith(styleText('dim', '  • 写入 .claude.json'))
+  })
+
+  it('本地没有 .claude.json 时不输出合并提示', async () => {
+    const server = await startMockMagpie({
+      files: [
+        {
+          content: JSON.stringify({ theme: 'light' }),
+          mode: 0o600,
+          path: '.claude.json',
+        },
+      ],
+    })
+    magpie = server
+
+    await claude(createConfig(server.url))
+
+    expect(logSpy).toHaveBeenCalledWith(styleText('dim', '  • 写入 .claude.json'))
+    expect(logSpy).not.toHaveBeenCalledWith(styleText('dim', '  • 合并已有 .claude.json'))
   })
 })

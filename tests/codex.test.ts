@@ -1,13 +1,16 @@
+import type { MockInstance } from 'vitest'
 import type { Config } from '../src/types'
 import type { MockMagpie } from './helpers'
 import fs from 'node:fs'
 import path from 'node:path'
+import { styleText } from 'node:util'
 import { parse } from 'smol-toml'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { codex } from '../src/core/codex'
 import { createTempHome, startMockMagpie } from './helpers'
 
 let home: string
+let logSpy: MockInstance<typeof console.log>
 let magpie: MockMagpie | undefined
 
 const baseUrl = 'http://magpie.internal:3425'
@@ -26,12 +29,14 @@ function createConfig(gatewayUrl: string): Config {
 
 beforeEach(() => {
   home = createTempHome()
+  logSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
 })
 
 afterEach(async () => {
   await magpie?.close()
   magpie = undefined
   fs.rmSync(home, { force: true, recursive: true })
+  vi.restoreAllMocks()
 })
 
 describe('codex', () => {
@@ -130,5 +135,18 @@ describe('codex', () => {
 
     await expect(codex(createConfig(server.url))).rejects.toThrow('boom')
     expect(fs.readdirSync(home)).toEqual([])
+  })
+
+  it('输出逐文件写入提示', async () => {
+    const server = await startMockMagpie({
+      files: [
+        { content: 'answer = 42\n', mode: 0o600, path: '.codex/extra.toml' },
+      ],
+    })
+    magpie = server
+
+    await codex(createConfig(server.url))
+
+    expect(logSpy).toHaveBeenCalledWith(styleText('dim', '  • 写入 .codex/extra.toml'))
   })
 })
